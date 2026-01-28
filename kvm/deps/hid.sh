@@ -1,0 +1,27 @@
+KEY_DOWN='\x00\x00\x51\x00\x00\x00\x00\x00'
+KEY_UP='\x00\x00\x52\x00\x00\x00\x00\x00'
+KEY_LEFT='\x00\x00\x50\x00\x00\x00\x00\x00'
+KEY_RIGHT='\x00\x00\x4F\x00\x00\x00\x00\x00'
+
+KEY_ENTER='\x00\x00\x28\x00\x00\x00\x00\x00'
+KEY_BACK='\x00\x00\x29\x00\x00\x00\x00\x00'
+KEY_RELEASE='\x00\x00\x00\x00\x00\x00\x00\x00'
+KEY_PAUSE='\x00\x00\x48\x00\x00\x00\x00\x00'
+
+keypress() {
+  printf '%b' "$1" > /dev/hidg0
+  sleep 0.06
+  printf '%b' "$KEY_RELEASE" > /dev/hidg0
+  sleep 0.06
+}
+
+home_position(){
+  keypress "$KEY_PAUSE"
+  sleep 0.4
+  keypress "$KEY_BACK"
+  sleep 0.3
+  keypress "$KEY_BACK"
+  sleep 0.3
+  keypress "$KEY_BACK"
+  sleep 0.3
+}
