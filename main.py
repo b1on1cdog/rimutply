@@ -1,11 +1,13 @@
 import requests
-from PIL import Image
+from PIL import Image, ImageFile
 from io import BytesIO
 import subprocess
 import json
 import pytesseract
 import urllib.parse
+import os
 import re
+import time
 
 config = {}
 with open('config.json', 'r') as file:
@@ -58,8 +60,8 @@ def nanokvm_login(username: str, password: str) -> requests.Session:
     session.cookies.set('nano-kvm-token', token)
     return session
 
-def capture_image_from_kvm(session: requests.Session):
-    ''' '''
+def capture_image_from_kvm(session: requests.Session) -> ImageFile:
+    ''' Returns an image from KVM '''
     response = session.get(STREAM_URL, stream=True, timeout=5)
     if response.headers.get("Content-Type", "").startswith("application/json"):
         print("JSON response:", response.text)
@@ -86,7 +88,7 @@ def run_script(session: requests.session, script_name: str):
         "name": script_name
     }, timeout=25)
 
-def get_remote_play_code(session: requests.Session):
+def get_remote_play_code(session: requests.Session, retry: bool = True) -> str:
     ''' crop remote code display image from NanoKVM '''
     run_script(session, "remote_play_code.sh")
     image = capture_image_from_kvm(session)
@@ -101,14 +103,26 @@ def get_remote_play_code(session: requests.Session):
     cropped.save("cropped.png")
     cropped = cropped.convert("L")
     text = pytesseract.image_to_string(cropped, config="--psm 6 -c tessedit_char_whitelist=0123456789" ).strip()
+    if len(text) != 8 and retry:
+        print("Bad code, retrying....")
+        time.sleep(0.2)
+        return get_remote_play_code(session, False)
     print(text)
     return text
+
+def get_user_picture(image: ImageFile) -> ImageFile:
+    ''' [PS4] Stores user profile picture '''
+    W = 256
+    H = 256
+    X = 842
+    Y = 462
+    return image.crop((X, Y, X + W, Y + H))
 
 def get_current_username(session: requests.Session):
     ''' (NanoKVM) crop current username from change user screen '''
     image = capture_image_from_kvm(session)
 
-    # Crop parameters
+    # Crop parameters [PS4]
     X = 845 # position_x
     Y = 724 # position_y
     #Y = 710 # position_y
@@ -117,8 +131,9 @@ def get_current_username(session: requests.Session):
 
     cropped = image.crop((X, Y, X + W, Y + H))
     cropped = cropped.convert("L")
+    picture = get_user_picture(image)
     text = pytesseract.image_to_string(cropped, config="--psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" ).strip()
-    cropped.save(f"{text}.png")
+    picture.save(os.path.join( "profile",f"{text}.png"))
     return text
 
 def normalize_username(s: str) -> str:
@@ -159,8 +174,11 @@ def get_code_for_user(username: str):
     ''' Generates a remote play code for a particular user '''
     session = nanokvm_login(config["username"], config["password"])
     change_user(session, username)
-    get_remote_play_code(session)
+    code = get_remote_play_code(session)
+    return code
 
 def get_userlist():
     ''' return a list of users '''
     return config["userlist"]
+
+get_code_for_user("b1on1cdog")

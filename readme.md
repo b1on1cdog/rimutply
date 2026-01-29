@@ -1,6 +1,16 @@
 A small webui to automatically fetch a remote pair code for a headless PS4 setup<br/>
 This works by combining OCR and a NanoKVM with can do HID injection, this setup is somehow fragile as different fonts/item positions might require code adjustment<br/>
 
+# Features
+- Read remote pair code from PS4<br>
+- Target specific PS4 user<br>
+- Web interface<br>
+
+# Planned Features
+- Automatically read PS4 user profile picture and expose to WebUI<br>
+- Web authentication <br>
+- Autorun jb (find jb app via image comparison)<br>
+
 # Setup
 ## NanoKVM lite
 - Connect the NanoKVM into the PS4<br>

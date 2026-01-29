@@ -181,3 +181,4 @@ cython_debug/
 .cursorindexingignore
 config.json
 keygen.sh
+.DS_Store
