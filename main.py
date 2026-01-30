@@ -1,4 +1,6 @@
 import requests
+from flask import Flask
+from flask import send_from_directory, jsonify
 from PIL import Image, ImageFile
 from io import BytesIO
 import subprocess
@@ -6,12 +8,17 @@ import json
 import pytesseract
 import urllib.parse
 import os
+from waitress import serve
 import re
 import time
+
+SERVER_PORT = 17329
 
 config = {}
 with open('config.json', 'r') as file:
     config = json.load(file)
+
+app = Flask(__name__)
 
 KVM_BASE_URL = f"http://{config["kvm_ip"]}"
 STREAM_URL = f"{KVM_BASE_URL}/api/stream/mjpeg"
@@ -133,8 +140,9 @@ def get_current_username(session: requests.Session):
     cropped = cropped.convert("L")
     picture = get_user_picture(image)
     text = pytesseract.image_to_string(cropped, config="--psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" ).strip()
-    picture.save(os.path.join( "profile",f"{text}.png"))
-    return text
+    username = normalize_username(text)
+    picture.save(os.path.join( "profile",f"{username}.png"))
+    return username
 
 def normalize_username(s: str) -> str:
     ''' Simplify string for OCR usage '''
@@ -154,7 +162,7 @@ def change_user(session: requests.Session, username:str) -> list:
     username = normalize_username(username)
     userlist: list = []
     while current_username != username:
-        current_username = normalize_username(get_current_username(session))
+        current_username = get_current_username(session)
         print(f"current: {current_username} | target {username} | previous {previous_username}")
         if current_username == username:
             run_script(session, "enter.sh")
@@ -181,4 +189,39 @@ def get_userlist():
     ''' return a list of users '''
     return config["userlist"]
 
-get_code_for_user("b1on1cdog")
+@app.route('/profile/<username>')
+def profile_picture(username):
+    ''' serve picture asset '''
+    asset_img = f"{normalize_username(username)}.png"
+    asset_dir = "profile"
+    if not os.path.exists(os.path.join(asset_dir, asset_img)):
+        asset_img = "default.png"
+    print(f"Serving {asset_img}")
+    return send_from_directory(asset_dir, asset_img)
+
+@app.route('/code/<username>')
+def pair_code_controller(username):
+    ''' return pair code '''
+    username = normalize_username(username)
+    code = get_code_for_user(username)
+    response = {
+        "code" : code
+    }
+    return jsonify(response)
+
+@app.route('/users')
+def userlist_controller():
+    '''return user list'''
+    return jsonify(get_userlist())
+
+@app.route('/')
+def index():
+    ''' index page '''
+    serve_dir = "web"
+    return send_from_directory(serve_dir, "index.html")
+def main():
+    ''' app entrypoint'''
+    serve(app, host="0.0.0.0", port=SERVER_PORT)
+
+if __name__ == "__main__":
+    main()

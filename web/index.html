@@ -1,0 +1,154 @@
+<html>
+<head>
+    <style>
+    body {
+        background: #2a529b;
+        background: linear-gradient(90deg,rgba(42, 82, 145, 0.93) 0%, rgba(42, 82, 120, 1) 85%, rgba(42, 82, 110, 0.92) 100%);
+    }
+    .item-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        margin-left: 10vw;
+        margin-right: 10vw;
+        margin-top: 20vh;
+    }
+    .item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+        cursor: pointer;
+    }
+    .item + .item {
+        margin-top: 2vh;
+    }
+    .thumb {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .title {
+        flex: 1;
+        min-width: 0;
+        word-break: break-word;
+        color: white;
+        font-size: xx-large;
+    }
+    .action {
+        flex-shrink: 0;
+        border-radius: 12px;
+        padding: 15px 30px 15px 30px;
+        color:azure;
+        background-color: rgba(112, 82, 120, 0.94);
+        cursor: pointer;
+    }
+    #codeDisplay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        border-radius: 14px;
+        background: #2a529b;
+        background: linear-gradient(90deg,rgba(42, 82, 145, 0.93) 0%, rgba(42, 82, 120, 1) 85%, rgba(42, 82, 110, 0.92) 100%);
+    }
+    #codeDisplay.active {
+        display: grid;
+        gap: 1px;
+    }
+
+    #userInfo {
+        display: inline-flex;
+    }
+
+    #userIMG {
+        width: 96px;
+        height: 96px;       
+    }  
+    #userTitle {
+        margin-top: 30px;
+        margin-left: 8px;
+        color: white;
+        font-weight: 500;
+        font-size: xx-large;
+    }
+    #userCode {
+        font-family: 'Trebuchet MS', sans-serif;
+        font-size: 7em;
+        color: white;
+        padding-bottom: 30vh;
+    }
+    </style>
+</head>
+<body>
+    <ul class="item-list" id="userList">
+    </ul>
+    <div id="codeDisplay">
+        <div id="userInfo">
+            <img id="userIMG" class="thumb" src="profile/default.png"> </img>
+            <div id="userTitle">User</div>
+        </div>
+            <div id="userCode">???? ????</div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", (event) => {
+            const userList = document.getElementById("userList");
+            fetch("/users").then(function(response) {
+                return response.json();
+            }).then(function(data) {
+                data.forEach(function (item, index) {
+                    const userEl = document.createElement("li");
+                    userEl.className = "item";
+
+                    const userElImg = document.createElement("img");
+                    userElImg.src = "profile/"+item;
+                    userElImg.className = "thumb";
+
+                    const userElTitle = document.createElement("div");
+                    userElTitle.className = "title";
+                    userElTitle.innerText = item;
+
+                    const userElAction = document.createElement("button");
+                    userElAction.innerText = "Pair";
+                    userElAction.className = "action";
+
+                    userEl.addEventListener("click", (e) => {
+                        //Display
+                        document.getElementById("codeDisplay").classList.add("active");
+                        const userIMG = document.getElementById("userIMG");
+                        userIMG.src = userElImg.src;
+
+                        const userTitle = document.getElementById("userTitle");
+                        userTitle.innerText = item;
+
+                        fetch("/code/"+item).then(function(response) {
+                            return response.json();
+                        }).then(function(data) {
+                            const pairCode = data["code"];
+                            const displayCode = document.getElementById("userCode");
+                            if (pairCode.length != 8) {
+                                displayCode.innerText = "Error";
+                            } else {
+                                displayCode.innerText = pairCode.slice(0, 4) + ' ' + pairCode.slice(4);
+                            }
+                        });
+                    });
+                    
+                    userEl.appendChild(userElImg);
+                    userEl.appendChild(userElTitle);
+                    userEl.appendChild(userElAction);
+
+                    userList.appendChild(userEl);
+                });
+            }).catch(function(err) {
+                console.log('Fetch Error :-S', err);
+            });
+        });
+    </script>
+</body>
+</html>

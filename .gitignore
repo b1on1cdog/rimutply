@@ -182,3 +182,4 @@ cython_debug/
 config.json
 keygen.sh
 .DS_Store
+profile/*.png
