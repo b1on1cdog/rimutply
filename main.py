@@ -148,7 +148,7 @@ def normalize_username(s: str) -> str:
     ''' Simplify string for OCR usage '''
     s = s.lower().strip()
 
-    # Fix common OCR mistakes
+    # Workaround for common OCR mistakes
     s = s.replace("l", "1").replace("i", "1")
     s = s.replace("o", "0")
     s = re.sub(r"[^a-z0-9]", "", s)
@@ -161,6 +161,7 @@ def change_user(session: requests.Session, username:str) -> list:
     previous_username: str = ""
     username = normalize_username(username)
     userlist: list = []
+    time.sleep(1)
     while current_username != username:
         current_username = get_current_username(session)
         print(f"current: {current_username} | target {username} | previous {previous_username}")

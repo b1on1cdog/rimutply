@@ -7,7 +7,6 @@ This works by combining OCR and a NanoKVM with can do HID injection, this setup 
 - Web interface<br>
 
 # Planned Features
-- Automatically read PS4 user profile picture and expose to WebUI<br>
 - Web authentication <br>
 - Autorun jb (find jb app via image comparison)<br>
 
