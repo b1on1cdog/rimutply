@@ -46,7 +46,7 @@
         background-color: rgba(112, 82, 120, 0.94);
         cursor: pointer;
     }
-    #codeDisplay {
+    .overlay-message {
         position: fixed;
         inset: 0;
         display: none;
@@ -57,7 +57,18 @@
         background: #2a529b;
         background: linear-gradient(90deg,rgba(42, 82, 145, 0.93) 0%, rgba(42, 82, 120, 1) 85%, rgba(42, 82, 110, 0.92) 100%);
     }
-    #codeDisplay.active {
+
+    #errorDisplay.active {
+        z-index: 7000;
+        display: grid;
+        font-weight: 700;
+        font-size: 10em;
+        font-family: 'Trebuchet MS', sans-serif;
+        color:bisque;
+        cursor: default;
+    }
+
+    .overlay-message.active {
         display: grid;
         gap: 1px;
     }
@@ -88,16 +99,29 @@
 <body>
     <ul class="item-list" id="userList">
     </ul>
-    <div id="codeDisplay">
+    <div id="codeDisplay" class="overlay-message">
         <div id="userInfo">
             <img id="userIMG" class="thumb" src="profile/default.png"> </img>
             <div id="userTitle">User</div>
         </div>
             <div id="userCode">???? ????</div>
     </div>
+    <div id="errorDisplay" class="overlay-message">
+
+    </div>
     <script>
         document.addEventListener("DOMContentLoaded", (event) => {
             const userList = document.getElementById("userList");
+            fetch("/wake").then(function(response) {
+                return response.json();
+            }).then(function(data) {
+                if (data["wake"] == false) {
+                    const errorDisplay = document.getElementById("errorDisplay");
+                    errorDisplay.classList.add("active");
+                    errorDisplay.innerText = "Offline";
+                }
+            })
+
             fetch("/users").then(function(response) {
                 return response.json();
             }).then(function(data) {

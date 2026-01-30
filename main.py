@@ -1,6 +1,6 @@
 import requests
 from flask import Flask
-from flask import send_from_directory, jsonify
+from flask import send_from_directory, jsonify, request
 from PIL import Image, ImageFile
 from io import BytesIO
 import subprocess
@@ -10,6 +10,7 @@ import urllib.parse
 import os
 from waitress import serve
 import re
+import socket
 import time
 
 SERVER_PORT = 17329
@@ -20,10 +21,19 @@ with open('config.json', 'r') as file:
 
 app = Flask(__name__)
 
+CONSOLE_IP = config["console_ip"]
 KVM_BASE_URL = f"http://{config["kvm_ip"]}"
 STREAM_URL = f"{KVM_BASE_URL}/api/stream/mjpeg"
 SCRIPT_URL = f"{KVM_BASE_URL}/api/vm/script/run"
 PWSECKEY = "nanokvm-sipeed-2024"
+
+def is_ps4_awake() -> bool:
+    ''' returns whether ps4 is awake '''
+    try:
+        with socket.create_connection((CONSOLE_IP, 9295), 0.3):
+            return True
+    except:
+        return False
 
 def encrypt_password(password: str) -> str:
     proc = subprocess.run(
@@ -215,6 +225,15 @@ def pair_code_controller(username):
 def userlist_controller():
     '''return user list'''
     return jsonify(get_userlist())
+
+@app.route('/wake', methods=["GET", "POST"])
+def wake_controller():
+    ''' Wakes or retrieve PS4 wake status '''
+    print(f"PS4 Awake: {is_ps4_awake()}")
+    if request.method == "GET":
+        return jsonify({"wake" : is_ps4_awake()})
+    else:
+        return jsonify({"status": 501})
 
 @app.route('/')
 def index():

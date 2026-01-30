@@ -10,6 +10,8 @@ This works by combining OCR and a NanoKVM with can do HID injection, this setup 
 - Web authentication <br>
 - Autorun jb (find jb app via image comparison)<br>
 
+# Important
+This approach is very timing dependent and it was tested in a PS4 with an SSD upgrade, if your PS4 is slower you might need to increase keystrokes delay to prevent issues<br>
 # Setup
 ## NanoKVM lite
 - Connect the NanoKVM into the PS4<br>
@@ -25,6 +27,7 @@ This works by combining OCR and a NanoKVM with can do HID injection, this setup 
     - username -> NanoKVM webui login user (by default is admin)<br>
     - password -> NanoKVM webui login password (by default is admin)<br>
     - userlist -> A list of the PS4 users you want to expose<br>
+    - console_ip -> PS4 Console IP<br>
 - Run main.py<br>
 
 # Usage
