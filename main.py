@@ -183,6 +183,7 @@ def get_code_for_user(username: str):
     ''' Generates a remote play code for a particular user '''
     session = nanokvm_login(config["username"], config["password"])
     change_user(session, username)
+    time.sleep(1.5)
     code = get_remote_play_code(session)
     return code
 
