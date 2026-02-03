@@ -23,9 +23,22 @@ app = Flask(__name__)
 
 CONSOLE_IP = config["console_ip"]
 KVM_BASE_URL = f"http://{config["kvm_ip"]}"
+
+# To-do: increase time per number of users
+COOLDOWN = 30
 STREAM_URL = f"{KVM_BASE_URL}/api/stream/mjpeg"
 SCRIPT_URL = f"{KVM_BASE_URL}/api/vm/script/run"
 PWSECKEY = "nanokvm-sipeed-2024"
+
+last_start = time.monotonic() - 10
+
+#def cooldown_remaining():
+#    ''' returns remaining time for cooldown '''
+#    return COOLDOWN - (time.monotonic() - last_start)
+
+def can_start():
+    ''' returns whether is safe to start another sequence '''
+    return time.monotonic() - last_start >= COOLDOWN
 
 def is_ps4_awake() -> bool:
     ''' returns whether ps4 is awake '''
@@ -214,8 +227,14 @@ def profile_picture(username):
 @app.route('/code/<username>')
 def pair_code_controller(username):
     ''' return pair code '''
+    global last_start
+    if not can_start():
+        return jsonify({"error" : "busy"})
+    last_start = time.monotonic()
     username = normalize_username(username)
     code = get_code_for_user(username)
+    if code.isdigit() and len(code) == 8:
+        last_start = 0#Bypass cooldown
     response = {
         "code" : code
     }

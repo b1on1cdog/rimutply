@@ -17,6 +17,8 @@ This works by combining OCR and a NanoKVM which can do HID emulation and video c
 # Planned Features
 - A loading bar <br>
 - Web authentication <br>
+- Configuration via web<br>
+- SQLite instead of JSON file<br>
 - Wake device from sleep <br>
 - Autorun jb (find jb app via image comparison)<br>
 

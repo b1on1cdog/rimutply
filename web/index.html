@@ -154,8 +154,11 @@
                             return response.json();
                         }).then(function(data) {
                             const pairCode = data["code"];
+                            const errorCode = data["error"];
                             const displayCode = document.getElementById("userCode");
-                            if (pairCode.length != 8) {
+                            if (errorCode != undefined) {
+                                displayCode.innerText = errorCode;
+                            } else if (pairCode.length != 8) {
                                 displayCode.innerText = "Error";
                             } else {
                                 displayCode.innerText = pairCode.slice(0, 4) + ' ' + pairCode.slice(4);

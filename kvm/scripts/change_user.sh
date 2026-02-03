@@ -11,6 +11,8 @@ keypress "$KEY_RIGHT"
 keypress "$KEY_RIGHT"
 keypress "$KEY_RIGHT"
 keypress "$KEY_RIGHT"
+keypress "$KEY_RIGHT"
+
 keypress "$KEY_ENTER"
 sleep 0.5
 keypress "$KEY_UP"
